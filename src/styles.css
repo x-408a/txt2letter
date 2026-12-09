@@ -1,0 +1,509 @@
+:root {
+  --bg: #efece6;
+  --surface: #ffffff;
+  --text: #24272b;
+  --muted: #6b7077;
+  --border: #d6d2ca;
+  --accent: #36608f;
+  --accent-text: #ffffff;
+  --paper: #fffdf8;
+  --ink: #1d1d1d;
+  --rule: #a9bccd;
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 6px 20px rgb(0 0 0 / 0.08);
+  --zoom: 0.75;
+
+  color-scheme: light;
+}
+
+/* ダーク：画面で選んだとき、または「自動」で OS がダークのとき */
+:root[data-theme='dark'] {
+  --bg: #18191b;
+  --surface: #222427;
+  --text: #e4e5e7;
+  --muted: #9a9ea5;
+  --border: #3a3d42;
+  --accent: #8db4e3;
+  --accent-text: #10161d;
+  --paper: #2a2b2e;
+  --ink: #ececea;
+  --rule: #50637a;
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.5), 0 6px 20px rgb(0 0 0 / 0.35);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #18191b;
+    --surface: #222427;
+    --text: #e4e5e7;
+    --muted: #9a9ea5;
+    --border: #3a3d42;
+    --accent: #8db4e3;
+    --accent-text: #10161d;
+    --paper: #2a2b2e;
+    --ink: #ececea;
+    --rule: #50637a;
+    --shadow: 0 1px 3px rgb(0 0 0 / 0.5), 0 6px 20px rgb(0 0 0 / 0.35);
+
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', 'Meiryo', sans-serif;
+  font-size: 14px;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---- 画面の枠組み ---- */
+
+.app {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 20px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sidebar-header h1 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.print-button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.print-button:hover {
+  filter: brightness(1.08);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.print-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.secondary-button {
+  padding: 7px 13px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary-button:hover {
+  background: var(--bg);
+}
+
+/* ---- PDF 保存のダイアログ ---- */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(560px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.dialog-close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.dialog-close:hover {
+  background: var(--bg);
+}
+
+.dialog-status,
+.dialog-note,
+.dialog-error {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.dialog-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dialog-error {
+  color: #c0392b;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dialog-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.dialog-images img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  /* iPad で長押ししたときに保存のメニューが出るように */
+  -webkit-touch-callout: default;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 16px 48px;
+  overflow-x: auto;
+}
+
+/* ---- 入力欄・設定 ---- */
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.text-field textarea {
+  width: 100%;
+  min-height: 200px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.segmented label {
+  flex: 1;
+  position: relative;
+  padding: 6px 4px;
+  text-align: center;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.segmented label + label {
+  border-left: 1px solid var(--border);
+}
+
+.segmented label.is-active {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.numbers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.number {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.number input {
+  width: 72px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stats dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ---- 便箋 ---- */
+
+.page {
+  position: relative;
+  flex: none;
+  width: 210mm;
+  height: 297mm;
+  zoom: var(--zoom);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.font-mincho {
+  font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', 'MS PMincho', serif;
+  font-weight: 500;
+}
+
+.font-gothic {
+  font-family: 'Yu Gothic', 'YuGothic', 'Hiragino Sans', 'Noto Sans JP', 'Meiryo', sans-serif;
+  font-weight: 500;
+}
+
+.pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 0.25;
+}
+
+.cell {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size);
+  line-height: 1;
+  white-space: pre;
+}
+
+/* 縦書きは1マスずつ縦組みにして、句読点・かっこ・長音を縦用の形にする。
+   英字（.is-latin）は text-orientation: mixed で横に寝かせる */
+.vertical .cell {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* 英字は半マスに1文字。書体に半角幅の字形（hwid）があれば使い、隣の文字と重ならないようにする */
+.cell.is-latin .glyph {
+  font-feature-settings: 'hwid';
+}
+
+/* 半角のマスは縦中横にする */
+.vertical .cell.is-tcy .glyph {
+  text-combine-upright: all;
+}
+
+.page-number {
+  position: absolute;
+  right: 0;
+  bottom: 6mm;
+  left: 0;
+  color: var(--muted);
+  font-family: sans-serif;
+  font-size: 3mm;
+  text-align: center;
+}
+
+/* ---- 狭い画面 ---- */
+
+@media (max-width: 1100px) {
+  :root {
+    --zoom: 0.55;
+  }
+}
+
+@media (max-width: 800px) {
+  :root {
+    --zoom: 0.4;
+  }
+
+  .app {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 400px) {
+  :root {
+    --zoom: 0.36;
+  }
+}
+
+/* ---- 印刷 ---- */
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  /* ダークを選んでいても、印刷は白地・黒文字にする（:root[data-theme] で詳細度をそろえる） */
+  :root,
+  :root[data-theme] {
+    --paper: #ffffff;
+    --ink: #000000;
+    --rule: #8aa0b4;
+
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    background: #ffffff;
+  }
+
+  .sidebar,
+  .page-number,
+  .dialog-backdrop {
+    display: none;
+  }
+
+  .app {
+    display: block;
+  }
+
+  .preview {
+    display: block;
+    padding: 0;
+  }
+
+  .page {
+    zoom: 1;
+    box-shadow: none;
+    break-after: page;
+  }
+
+  .page:last-child {
+    break-after: auto;
+  }
+}
